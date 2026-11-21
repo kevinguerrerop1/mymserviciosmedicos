@@ -13,6 +13,9 @@ use App\Http\Controllers\FirmaController;
 
 Auth::routes();
 
+Route::get('/landing', function () {return view('welcome');})->name('landing');
+
+
 Route::middleware(['auth'])->group(function () {
     Route::get('/generador-firma', [FirmaController::class, 'index'])->name('herramientas.firma');
 });
