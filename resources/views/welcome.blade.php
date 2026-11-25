@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>M+M Servicios Médicos | Laboratorio de Anatomía Patológica &amp; Citodiagnóstico</title>
+    <title>M&M Servicios Médicos | Laboratorio de Anatomía Patológica &amp; Citodiagnóstico</title>
     <meta name="description"
         content="Laboratorio de referencia en anatomía patológica, biopsias de alta complejidad, citología, PAP en base líquida, VPH e inmunohistoquímica en Curicó, Talca y Rengo.">
 
@@ -695,18 +695,18 @@
                     <li class="nav-item"><a class="nav-link" href="#convenios">CONVENIOS</a></li>
                     <li class="nav-item"><a class="nav-link" href="#contacto">CONTACTO</a></li>
                     <li class="nav-item ms-xl-3 mt-2 mt-xl-0">
-    @auth
-        <a href="https://intranet.mymserviciosmedicos.cl/examenes" class="btn-cliente-pill">
-            <i class="bi bi-speedometer2"></i>
-            <span>IR AL SISTEMA</span>
-        </a>
-    @else
-        <a href="https://intranet.mymserviciosmedicos.cl/login" class="btn-cliente-pill">
-            <i class="bi bi-lock-fill"></i>
-            <span>ACCESO A CLIENTES</span>
-        </a>
-    @endauth
-</li>
+                        @auth
+                            <a href="https://intranet.mymserviciosmedicos.cl/examenes" class="btn-cliente-pill">
+                                <i class="bi bi-speedometer2"></i>
+                                <span>IR AL SISTEMA</span>
+                            </a>
+                        @else
+                            <a href="https://intranet.mymserviciosmedicos.cl/login" class="btn-cliente-pill">
+                                <i class="bi bi-lock-fill"></i>
+                                <span>ACCESO A CLIENTES</span>
+                            </a>
+                        @endauth
+                    </li>
                 </ul>
             </div>
         </div>
@@ -1700,11 +1700,11 @@
                     class="row align-items-center justify-content-between pb-4 mb-4 border-bottom border-white border-opacity-10 g-3">
                     <div class="col-md-6 d-flex align-items-center gap-3">
                         <div class="footer-logo">
-                            <img src="{{ asset('img/logo-mmblanco.svg') }}" alt="M+M Servicios Médicos">
+                            <img src="{{ asset('img/logo-mmblanco.svg') }}" alt="M&M Servicios Médicos">
                         </div>
                         <div class="border-start border-white border-opacity-25 ps-3">
                             <span class="d-block text-white fw-bold small text-uppercase"
-                                style="letter-spacing: 0.5px;">M+M Servicios Médicos</span>
+                                style="letter-spacing: 0.5px;">M&M Servicios Médicos</span>
                             <span class="text-white-50 small" style="font-size: 0.75rem;">Laboratorio de Anatomía
                                 Patológica &amp; Citodiagnóstico</span>
                         </div>
@@ -1814,7 +1814,7 @@
         <div class="footer-bottom">
             <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <div>
-                    &copy; {{ date('Y') }} M+M Servicios Médicos. Todos los derechos reservados. •
+                    &copy; {{ date('Y') }} M&M Servicios Médicos. Todos los derechos reservados. •
                     Acreditados ante la Superintendencia de Salud • Resolución Sanitaria al Día
                 </div>
                 <div>
