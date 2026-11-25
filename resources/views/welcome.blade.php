@@ -695,19 +695,18 @@
                     <li class="nav-item"><a class="nav-link" href="#convenios">CONVENIOS</a></li>
                     <li class="nav-item"><a class="nav-link" href="#contacto">CONTACTO</a></li>
                     <li class="nav-item ms-xl-3 mt-2 mt-xl-0">
-                        @auth
-                            <a href="{{ Route::has('examenes.index') ? route('examenes.index') : url('/dashboard') }}"
-                                class="btn-cliente-pill">
-                                <i class="bi bi-speedometer2"></i>
-                                <span>IR AL SISTEMA</span>
-                            </a>
-                        @else
-                            <a href="{{ Route::has('login') ? route('login') : url('/login') }}" class="btn-cliente-pill">
-                                <i class="bi bi-lock-fill"></i>
-                                <span>ACCESO A CLIENTES</span>
-                            </a>
-                        @endauth
-                    </li>
+    @auth
+        <a href="https://intranet.mymserviciosmedicos.cl/examenes" class="btn-cliente-pill">
+            <i class="bi bi-speedometer2"></i>
+            <span>IR AL SISTEMA</span>
+        </a>
+    @else
+        <a href="https://intranet.mymserviciosmedicos.cl/login" class="btn-cliente-pill">
+            <i class="bi bi-lock-fill"></i>
+            <span>ACCESO A CLIENTES</span>
+        </a>
+    @endauth
+</li>
                 </ul>
             </div>
         </div>
@@ -1421,7 +1420,7 @@
                 <div class="col-md-6 col-lg-4 reveal-on-scroll delay-2">
                     <div class="card card-custom p-4 h-100">
                         <div class="d-flex justify-content-between align-items-center mb-3">
-                            <div class="icon-box-primary"><i class="bi bi-dna"></i></div>
+                            <div class="icon-box-primary"><i class="bi bi-virus2"></i></div>
                             <span class="badge bg-light text-primary border">Inmunomarcación</span>
                         </div>
                         <h5 class="fw-bold text-dark mb-2">Inmunohistoquímica &amp; Fluorescencia</h5>
