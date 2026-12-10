@@ -61,7 +61,6 @@
             position: relative;
         }
 
-        /* Línea de acento tricolor superior */
         .medical-navbar::before {
             content: '';
             position: absolute;
@@ -130,7 +129,6 @@
             color: var(--mym-cyan);
         }
 
-        /* Enlace activo */
         .navbar-nav .nav-link.active,
         .navbar-nav .show>.nav-link {
             color: var(--mym-cyan) !important;
@@ -207,7 +205,7 @@
         }
 
         /* ==========================================================
-           TABLAS, CARDS Y BADGES (Mantenedores / Vistas)
+           TABLAS, CARDS Y BADGES
            ========================================================== */
         .card {
             border: 1px solid var(--mym-border) !important;
@@ -301,17 +299,12 @@
 <body>
     <div id="app">
 
-        {{-- 
-            IMPORTANTE: El Navbar SOLO se renderiza si el usuario tiene una sesión iniciada.
-            En Login y Recuperación de Contraseña no se carga, permitiendo que el fondo 
-            cubra el 100% de la ventana sin interferencias.
-        --}}
         @auth
             <nav class="navbar navbar-expand-lg navbar-light medical-navbar sticky-top py-2">
                 <div class="container-fluid px-lg-5">
 
                     <!-- Brand con Logo de M&M -->
-                    <a class="navbar-brand-wrapper" href="{{ url('/') }}">
+                    <a class="navbar-brand-wrapper" href="{{ route('dashboard') }}">
                         <img src="{{ asset('img/logo-mym.png') }}" alt="M&M Servicios Médicos" class="navbar-brand-logo"
                             onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=MM&background=0a2e5c&color=fff&rounded=true';">
                         <div class="d-flex flex-column">
@@ -342,12 +335,27 @@
                             </li>
 
                             @hasrole('admin')
-                                <!-- Reportes -->
-                                <li class="nav-item">
-                                    <a class="nav-link {{ request()->routeIs('reportes.*') ? 'active' : '' }}"
-                                        href="{{ route('reportes.index') }}">
-                                        <i class="bi bi-bar-chart-line"></i> Reportes
+                                <!-- NUEVO DROPDOWN: Opciones de Admin (Dashboard y Reportes) -->
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle {{ request()->routeIs(['dashboard', 'reportes.*']) ? 'active' : '' }}"
+                                        href="#" id="adminOpcionesDropdown" role="button" data-bs-toggle="dropdown"
+                                        aria-expanded="false">
+                                        <i class="bi bi-shield-check"></i> Opciones de Admin
                                     </a>
+                                    <ul class="dropdown-menu shadow-sm" aria-labelledby="adminOpcionesDropdown">
+                                        <li>
+                                            <a class="dropdown-item {{ request()->routeIs('dashboard') ? 'fw-bold text-primary' : '' }}"
+                                                href="{{ route('dashboard') }}">
+                                                <i class="bi bi-speedometer2 text-primary"></i> Dashboard
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item {{ request()->routeIs('reportes.*') ? 'fw-bold text-primary' : '' }}"
+                                                href="{{ route('reportes.index') }}">
+                                                <i class="bi bi-bar-chart-line text-muted"></i> Reportes
+                                            </a>
+                                        </li>
+                                    </ul>
                                 </li>
 
                                 <!-- Dropdown Mantenedores de Catálogo -->
@@ -407,7 +415,6 @@
                                     href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
 
                                     <div class="user-profile-btn">
-                                        <!-- Avatar con Inicial -->
                                         <div class="user-avatar-circle">
                                             {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
                                         </div>
@@ -489,7 +496,6 @@
                     @yield('content')
                 </div>
             @else
-                {{-- En vistas de login o recuperación, el yield se renderiza limpio sin contenedor que lo encajone --}}
                 @yield('content')
             @endauth
         </main>

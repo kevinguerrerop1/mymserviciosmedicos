@@ -10,6 +10,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\MedicoController;
 use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\FirmaController;
+use App\Http\Controllers\DashboardController;
 
 Auth::routes();
 
@@ -24,6 +25,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/home', function () {
         return redirect()->route('examenes.index');
     })->name('home');
+
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/', [ExamenController::class, 'index'])->name('home');
     Route::get('/examenes', [ExamenController::class, 'index'])->name('examenes.index');
