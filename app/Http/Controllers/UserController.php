@@ -182,4 +182,27 @@ class UserController extends Controller
 
         return back()->with('success', 'App Autenticadora vinculada correctamente.');
     }
+
+    public function resetMfaApp()
+    {
+        $user = auth()->user();
+        $user->google2fa_secret = null;
+        $user->mfa_method = 'email'; // Vuelve temporalmente a correo hasta que vincule el nuevo QR
+        $user->save();
+
+        return back()->with('success', 'App desvinculada. Ahora puedes escanear un nuevo código QR o usar tu correo.');
+    }
+
+    // En UserController.php
+    public function adminResetMfa($id)
+    {
+        $usuario = User::findOrFail($id);
+        $usuario->google2fa_secret = null;
+        $usuario->mfa_method = 'email';
+        $usuario->otp_code = null;
+        $usuario->otp_expires_at = null;
+        $usuario->save();
+
+        return back()->with('success', "Se reinició el 2FA de {$usuario->name}. En su próximo login deberá configurarlo de nuevo.");
+    }
 }

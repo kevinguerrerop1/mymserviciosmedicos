@@ -629,6 +629,11 @@
                                             <i class="bi bi-check-circle-fill fs-5 d-block mb-1"></i>
                                             Tu App Autenticadora ya está vinculada.
                                         </div>
+                                        <button type="submit" form="formResetMfa"
+                                            class="btn btn-outline-danger btn-sm mt-2"
+                                            onclick="return confirm('¿Seguro que deseas desvincular tu App actual para configurar un nuevo teléfono?');">
+                                            <i class="bi bi-arrow-repeat me-1"></i> Desvincular / Cambiar teléfono
+                                        </button>
                                     @endif
                                 </div>
                             </div>
@@ -642,6 +647,10 @@
                     </div>
                 </div>
             </div>
+
+            <form id="formResetMfa" method="POST" action="{{ route('mfa.reset') }}" class="d-none">
+                @csrf
+            </form>
 
             <script>
                 function toggleSeccionQr() {

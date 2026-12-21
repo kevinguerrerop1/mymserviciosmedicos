@@ -21,6 +21,7 @@ $rutasIntranet = function () {
     Route::get('/verificacion-2fa', [MfaController::class, 'showForm'])->name('mfa.form');
     Route::post('/verificacion-2fa', [MfaController::class, 'verify'])->name('mfa.verify');
     Route::post('/verificacion-2fa/enviar-correo', [MfaController::class, 'sendEmailFallback'])->name('mfa.fallback');
+    Route::post('/perfil/2fa/reset', [UserController::class, 'resetMfaApp'])->name('mfa.reset');
     
 
     Route::middleware(['auth'])->group(function () {
