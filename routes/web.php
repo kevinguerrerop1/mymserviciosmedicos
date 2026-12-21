@@ -12,55 +12,80 @@ use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\FirmaController;
 use App\Http\Controllers\DashboardController;
 
-Auth::routes();
+/*
+|--------------------------------------------------------------------------
+| 1. SUBDOMINIO INTRANET (intranet.mymserviciosmedicos.cl)
+|--------------------------------------------------------------------------
+*/
+Route::domain('intranet.mymserviciosmedicos.cl')->group(function () {
 
-Route::get('/landing', function () {return view('welcome');})->name('landing');
+    Auth::routes(['register' => false]);
 
+    Route::middleware(['auth'])->group(function () {
+        Route::get('/', function () {
+            return redirect()->route('examenes.index');
+        });
 
-Route::middleware(['auth'])->group(function () {
-    Route::get('/generador-firma', [FirmaController::class, 'index'])->name('herramientas.firma');
+        Route::get('/home', function () {
+            return redirect()->route('examenes.index');
+        })->name('home');
+
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/generador-firma', [FirmaController::class, 'index'])->name('herramientas.firma');
+
+        // Exámenes
+        Route::get('/examenes', [ExamenController::class, 'index'])->name('examenes.index');
+        Route::post('/examenes', [ExamenController::class, 'store'])->name('examenes.store');
+        Route::get('/examenes/{examen}', [ExamenController::class, 'show'])->name('examenes.show');
+        Route::put('/examenes/{examen}', [ExamenController::class, 'update'])->name('examenes.update');
+        Route::get('/examenes/{examen}/descargar', [ExamenController::class, 'descargarInforme'])->name('examenes.descargar');
+
+        // Mantenedores (Admin)
+        Route::middleware(['role:admin'])->group(function () {
+            // Laboratorios
+            Route::resource('laboratorios', LaboratorioController::class)->except(['create', 'show', 'edit']);
+
+            // Tipos de Examen
+            Route::get('/tipos-examen', [TipoExamenController::class, 'index'])->name('tipos.index');
+            Route::post('/tipos-examen', [TipoExamenController::class, 'store'])->name('tipos.store');
+
+            // Usuarios
+            Route::resource('usuarios', UserController::class);
+            Route::post('examenes/{examen}/reabrir', [ExamenController::class, 'reabrir'])->name('examenes.reabrir');
+            Route::resource('medicos', MedicoController::class)->except(['create', 'edit', 'show']);
+
+            // Reportes
+            Route::get('reportes', [ReporteController::class, 'index'])->name('reportes.index');
+
+            // Cambio de contraseña
+            Route::put('/perfil/cambiar-password', [UserController::class, 'updatePassword'])->name('perfil.password.update');
+        });
+
+        // Comentarios
+        Route::post('/comentarios', [ComentarioExamenController::class, 'store'])->name('comentarios.store');
+    });
 });
 
-Route::middleware(['auth'])->group(function () {
-    Route::get('/home', function () {
-        return redirect()->route('examenes.index');
-    })->name('home');
+/*
+|--------------------------------------------------------------------------
+| 2. DOMINIO PRINCIPAL (mymserviciosmedicos.cl) -> LANDING PAGE
+|--------------------------------------------------------------------------
+*/
+Route::get('/', function () {
+    return view('welcome');
+})->name('landing');
 
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+// Si alguien entra a /landing, lo redirige a la raíz limpia (mymserviciosmedicos.cl)
+Route::redirect('/landing', '/', 301);
 
-    Route::get('/', [ExamenController::class, 'index'])->name('home');
-    Route::get('/examenes', [ExamenController::class, 'index'])->name('examenes.index');
-    Route::post('/examenes', [ExamenController::class, 'store'])->name('examenes.store');
-    Route::get('/examenes/{examen}', [ExamenController::class, 'show'])->name('examenes.show');
-    Route::put('/examenes/{examen}', [ExamenController::class, 'update'])->name('examenes.update');
-    Route::get('/examenes/{examen}/descargar', [ExamenController::class, 'descargarInforme'])->name('examenes.descargar');
+// Redirecciones 301 de URLs antiguas de WordPress
+Route::redirect('/mym-curico', '/#nosotros', 301);
+Route::redirect('/servicios', '/#servicios', 301);
+Route::redirect('/contacto', '/#contacto', 301);
+Route::redirect('/sucursales', '/#sucursales', 301);
+Route::redirect('/nuestro-equipo', '/#equipo', 301);
 
-    // Mantenedores (Admin)
-    Route::middleware(['role:admin'])->group(function () {
-
-        // RUTAS DE LABORATORIOS
-        Route::get('/laboratorios', [LaboratorioController::class, 'index'])->name('laboratorios.index');
-        Route::post('/laboratorios', [LaboratorioController::class, 'store'])->name('laboratorios.store');
-        Route::resource('laboratorios', LaboratorioController::class)->except(['create', 'show', 'edit']);
-
-        // RUTAS DE TIPOS DE EXAMEN
-        Route::get('/tipos-examen', [TipoExamenController::class, 'index'])->name('tipos.index');
-        Route::post('/tipos-examen', [TipoExamenController::class, 'store'])->name('tipos.store');
-
-        // RUTAS DE USUARIOS
-        Route::resource('usuarios', UserController::class);
-        Route::get('/usuarios', [UserController::class, 'index'])->name('usuarios.index');
-        Route::post('/usuarios', [UserController::class, 'store'])->name('usuarios.store');
-        Route::post('examenes/{examen}/reabrir', [ExamenController::class, 'reabrir'])->name('examenes.reabrir');
-        Route::resource('medicos', MedicoController::class)->except(['create', 'edit', 'show']);
-
-        // RUTAS DE REPORTES
-        Route::get('reportes', [ReporteController::class, 'index'])->name('reportes.index');
-        
-        // Ruta exclusiva para que el usuario autenticado cambie su clave
-        Route::put('/perfil/cambiar-password', [UserController::class, 'updatePassword'])->name('perfil.password.update');
-    });
-
-    // Comentarios
-    Route::post('/comentarios', [ComentarioExamenController::class, 'store'])->name('comentarios.store');
+// Si alguien entra a /login desde el dominio principal, lo envía a la intranet
+Route::get('/login', function () {
+    return redirect()->away('https://intranet.mymserviciosmedicos.cl/login');
 });

@@ -813,6 +813,12 @@
             </div>
             <div class="client-logo-item"><img src="{{ asset('img/marca11.webp') }}" alt="Cliente" loading="lazy">
             </div>
+            <div class="client-logo-item"><img src="{{ asset('img/marca12.webp') }}" alt="Cliente" loading="lazy">
+            </div>
+            <div class="client-logo-item"><img src="{{ asset('img/marca13.webp') }}" alt="Cliente" loading="lazy">
+            </div>
+            <div class="client-logo-item"><img src="{{ asset('img/marca14.webp') }}" alt="Cliente" loading="lazy">
+            </div>
 
             <!-- Duplicado para loop infinito continuo -->
             <div class="client-logo-item"><img src="{{ asset('img/marca1.webp') }}" alt="Cliente" loading="lazy">
@@ -832,6 +838,12 @@
             <div class="client-logo-item"><img src="{{ asset('img/marca9.webp') }}" alt="Cliente" loading="lazy">
             </div>
             <div class="client-logo-item"><img src="{{ asset('img/marca11.webp') }}" alt="Cliente" loading="lazy">
+            </div>
+            <div class="client-logo-item"><img src="{{ asset('img/marca12.webp') }}" alt="Cliente" loading="lazy">
+            </div>
+            <div class="client-logo-item"><img src="{{ asset('img/marca13.webp') }}" alt="Cliente" loading="lazy">
+            </div>
+            <div class="client-logo-item"><img src="{{ asset('img/marca14.webp') }}" alt="Cliente" loading="lazy">
             </div>
         </div>
     </div>
