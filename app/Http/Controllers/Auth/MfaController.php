@@ -68,7 +68,8 @@ class MfaController extends Controller
     public function verify(Request $request)
     {
         $request->validate([
-            'code' => 'required|digits:6',
+            'code'            => 'required|digits:6',
+            'selected_method' => 'required|in:email,app',
         ]);
 
         if (!session()->has('mfa:user_id')) {
@@ -76,36 +77,35 @@ class MfaController extends Controller
         }
 
         $user = User::findOrFail(session('mfa:user_id'));
-        $method = session('mfa:method', 'app');
         $code = trim($request->code);
-        $google2fa = new Google2FA();
+        $method = $request->input('selected_method');
 
-        // Caso 1: Configurando App Autenticadora (QR) por primera vez
-        if ($method === 'setup' || $request->input('mfa_choice') === 'app') {
-            $secret = $request->input('setup_secret') ?? session('mfa:setup_secret');
+        if ($method === 'app') {
+            $google2fa = new Google2FA();
+            // Si está vinculando por primera vez, usamos el secreto del QR; si no, el guardado en BD
+            $secret = $request->input('setup_secret') ?? session('mfa:setup_secret') ?? $user->google2fa_secret;
 
             if (!$secret || !$google2fa->verifyKey($secret, $code, 2)) {
-                return back()->with('error', 'El código de la App Autenticadora no coincide.');
+                return back()->with('error', 'El código de Google Authenticator no es válido.');
             }
 
-            $user->google2fa_secret = $secret;
-            $user->mfa_method = 'app';
-            $user->save();
-            session()->forget('mfa:setup_secret');
-        }
-        // Caso 2: Ya tenía App vinculada
-        elseif ($method === 'app') {
-            if (!$google2fa->verifyKey($user->google2fa_secret, $code, 2)) {
-                return back()->with('error', 'El código de la App Autenticadora no es válido.');
+            // Si era primera vinculación, la guardamos en la BD
+            if (empty($user->google2fa_secret)) {
+                $user->google2fa_secret = $secret;
+                $user->mfa_method = 'app';
+                $user->save();
+                session()->forget('mfa:setup_secret');
             }
-        }
-        // Caso 3: Verificación por Correo
-        else {
-            if ($user->otp_code !== $code || now()->greaterThan($user->otp_expires_at)) {
-                return back()->with('error', 'El código de correo no es válido o expiró.');
+        } else {
+            // Validación estricta solo contra Correo Electrónico
+            if (empty($user->otp_code) || !$user->otp_expires_at || now()->greaterThan($user->otp_expires_at)) {
+                return back()->with('error', 'No hay un código vigente o ya expiró. Presiona "Enviar código".');
             }
 
-            $user->mfa_method = 'email';
+            if ($user->otp_code !== $code) {
+                return back()->with('error', 'El código ingresado no coincide con el enviado al correo.');
+            }
+
             $user->otp_code = null;
             $user->otp_expires_at = null;
             $user->save();
