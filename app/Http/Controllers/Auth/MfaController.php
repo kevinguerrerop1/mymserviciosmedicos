@@ -55,12 +55,10 @@ class MfaController extends Controller
         $user->otp_expires_at = now()->addMinutes(5);
         $user->save();
 
-        Mail::raw(
-            "Tu código de verificación para M&M Servicios Médicos es: {$otp}. Expira en 5 minutos.",
-            function ($message) use ($user) {
-                $message->to($user->email)->subject('Código de Verificación - Intranet M&M');
-            }
-        );
+        Mail::send('emails.otp', ['user' => $user, 'otp' => $otp], function ($message) use ($user) {
+            $message->to($user->email)
+                    ->subject('Código de Verificación - Intranet M&M');
+        });
 
         session(['mfa:method' => 'email']);
 
