@@ -9,6 +9,7 @@ use Spatie\Permission\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use PragmaRX\Google2FA\Google2FA;
 
 class UserController extends Controller
 {
@@ -112,5 +113,73 @@ class UserController extends Controller
         ]);
 
         return redirect()->back()->with('success', 'Tu contraseña ha sido actualizada con éxito.');
+    }
+
+    // Admin: Habilitar o deshabilitar OTP para un usuario específico
+    public function toggleOtp(User $usuario)
+    {
+        $usuario->otp_enabled = !$usuario->otp_enabled;
+
+        if (!$usuario->otp_enabled) {
+            $usuario->otp_code = null;
+            $usuario->otp_expires_at = null;
+        }
+
+        $usuario->save();
+
+        $estado = $usuario->otp_enabled ? 'habilitado' : 'deshabilitado';
+        return back()->with('success', "OTP {$estado} correctamente para {$usuario->name}.");
+    }
+
+    // Usuario (Modal): Cambiar entre correo y app autenticadora
+    public function updateMfaMethod(Request $request)
+    {
+        $request->validate([
+            'mfa_method' => 'required|in:email,app',
+            'code'       => 'nullable|digits:6',
+        ]);
+
+        /** @var \App\Models\User $user */
+        $user = auth()->user();
+
+        if ($request->mfa_method === 'email') {
+            $user->mfa_method = 'email';
+            $user->save();
+            return back()->with('success', 'Método de verificación actualizado a Correo Electrónico.');
+        }
+
+        // Si eligió 'app' y ya tenía su secreto guardado
+        if (!empty($user->google2fa_secret) && !$request->filled('code')) {
+            $user->mfa_method = 'app';
+            $user->save();
+            return back()->with('success', 'Método de verificación actualizado a App Autenticadora.');
+        }
+
+        // Si está vinculando la app por primera vez
+        $secret = session('mfa:setup_secret');
+        if (!$secret || !$request->filled('code')) {
+            return back()->with('error', 'Debes escanear el código QR e ingresar los 6 dígitos para confirmar.');
+        }
+
+        $google2fa = new Google2FA();
+
+        /*dd([
+            'secreto_en_sesion' => $secret,
+            'codigo_ingresado'  => trim($request->code),
+            'codigo_esperado'   => $google2fa->getCurrentOtp($secret),
+            'hora_servidor'     => now()->format('Y-m-d H:i:s'),
+        ]);*/
+        
+        // El "2" da una tolerancia de ±1 minuto por si el reloj del PC y el celular tienen un leve desfase
+        if (!$google2fa->verifyKey($secret, trim($request->code), 2)) {
+            return back()->with('error', 'El código de verificación de la app no coincide.');
+        }
+
+        $user->google2fa_secret = $secret;
+        $user->mfa_method = 'app';
+        $user->save();
+        session()->forget('mfa:setup_secret');
+
+        return back()->with('success', 'App Autenticadora vinculada correctamente.');
     }
 }

@@ -76,6 +76,7 @@
                                     <th style="width: 25%;" class="text-start">Email</th>
                                     <th style="width: 15%;">Rol</th>
                                     <th style="width: 22%;" class="text-start">Laboratorio</th>
+                                    <th>OTP / 2FA</th>
                                     <th style="width: 10%;">Acciones</th>
                                 </tr>
                             </thead>
@@ -98,6 +99,26 @@
                                             <span class="text-muted small">
                                                 {{ $u->laboratorio ? $u->laboratorio->nombre : '-' }}
                                             </span>
+                                        </td>
+                                        <td>
+                                            <form action="{{ route('usuarios.toggleOtp', $u->id) }}" method="POST"
+                                                class="d-inline">
+                                                @csrf
+                                                @method('PATCH')
+                                                @if ($u->otp_enabled)
+                                                    <button type="submit" class="btn btn-sm btn-success fw-bold px-2 py-1"
+                                                        title="Clic para deshabilitar OTP">
+                                                        <i class="bi bi-shield-check"></i> Activo
+                                                        ({{ strtoupper($u->mfa_method) }})
+                                                    </button>
+                                                @else
+                                                    <button type="submit"
+                                                        class="btn btn-sm btn-outline-secondary fw-bold px-2 py-1"
+                                                        title="Clic para habilitar OTP">
+                                                        <i class="bi bi-shield-slash"></i> Inactivo
+                                                    </button>
+                                                @endif
+                                            </form>
                                         </td>
                                         <td>
                                             <div class="d-inline-flex align-items-center gap-1">
@@ -139,7 +160,8 @@
                                                     <div class="modal-header bg-light">
                                                         <h5
                                                             class="modal-title fs-6 fw-bold text-primary d-flex align-items-center gap-2">
-                                                            <i class="bi bi-pencil-square"></i> Editar: {{ $u->name }}
+                                                            <i class="bi bi-pencil-square"></i> Editar:
+                                                            {{ $u->name }}
                                                         </h5>
                                                         <button type="button" class="btn-close" data-bs-dismiss="modal"
                                                             aria-label="Cerrar"></button>

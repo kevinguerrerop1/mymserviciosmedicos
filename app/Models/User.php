@@ -12,27 +12,29 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable, HasRoles;
 
-    protected $fillable = ['name', 'email', 'password', 'laboratorio_id'];
-
-    /**
-     * The attributes that should be hidden for arrays.
-     *
-     * @var array
-     */
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+        'laboratorio_id',
+        'otp_enabled',
+        'mfa_method',
+        'google2fa_secret',
+        'otp_code',
+        'otp_expires_at',
+    ];
+    
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * The attributes that should be cast to native types.
-     *
-     * @var array
-     */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'otp_enabled' => 'boolean',
+        'otp_expires_at' => 'datetime',
     ];
-
+    
     public function laboratorio()
     {
         return $this->belongsTo(Laboratorio::class);

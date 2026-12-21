@@ -442,11 +442,19 @@
                                             class="fw-bold text-dark small text-truncate d-block">{{ Auth::user()->email }}</span>
                                     </div>
 
+
                                     <div class="pt-1">
                                         <a class="dropdown-item" href="#" data-bs-toggle="modal"
                                             data-bs-target="#modalCambiarPassword">
                                             <i class="bi bi-key text-secondary"></i> Cambiar Contraseña
                                         </a>
+                                        <hr class="dropdown-divider my-1">
+                                        @if (Auth::user()->otp_enabled)
+                                            <a class="dropdown-item" href="#" data-bs-toggle="modal"
+                                                data-bs-target="#modalConfigurarMfa">
+                                                <i class="bi bi-shield-lock text-primary"></i> Seguridad (2FA / OTP)
+                                            </a>
+                                        @endif
 
                                         <hr class="dropdown-divider my-1">
 
@@ -550,6 +558,103 @@
                 </div>
             </div>
         </div>
+    @endauth
+
+    @auth
+        @if (Auth::user()->otp_enabled)
+            <div class="modal fade" id="modalConfigurarMfa" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content border-0 shadow">
+                        <form action="{{ route('perfil.mfa.update') }}" method="POST">
+                            @csrf
+                            @method('PUT')
+
+                            <div class="modal-header bg-light">
+                                <h5 class="modal-title fs-6 fw-bold d-flex align-items-center gap-2"
+                                    style="color: var(--mym-navy);">
+                                    <i class="bi bi-shield-check text-primary"></i> Configurar Verificación (2FA)
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
+                            </div>
+
+                            <div class="modal-body">
+                                <p class="small text-muted mb-3">
+                                    Elige cómo prefieres recibir o generar tu código de seguridad de 6 dígitos al iniciar
+                                    sesión:
+                                </p>
+
+                                <div class="mb-3">
+                                    <label class="form-label text-muted small fw-bold">MÉTODO DE VERIFICACIÓN</label>
+                                    <select name="mfa_method" id="select_mfa_method" class="form-select"
+                                        onchange="toggleSeccionQr()">
+                                        <option value="email"
+                                            {{ Auth::user()->mfa_method === 'email' ? 'selected' : '' }}>
+                                            Correo Electrónico ({{ Auth::user()->email }})
+                                        </option>
+                                        <option value="app" {{ Auth::user()->mfa_method === 'app' ? 'selected' : '' }}>
+                                            App Autenticadora (Google / Microsoft Authenticator)
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div id="seccion_qr_mfa"
+                                    class="p-3 bg-light rounded border text-center {{ Auth::user()->mfa_method === 'app' ? '' : 'd-none' }}">
+                                    @if (empty(Auth::user()->google2fa_secret))
+                                        @php
+                                            $google2fa = new \PragmaRX\Google2FA\Google2FA();
+                                            $secret = session('mfa:setup_secret') ?? $google2fa->generateSecretKey();
+                                            session(['mfa:setup_secret' => $secret]);
+                                            $qrUrl = $google2fa->getQRCodeUrl(
+                                                'Intranet M&M',
+                                                Auth::user()->email,
+                                                $secret,
+                                            );
+                                        @endphp
+                                        <p class="small text-dark fw-semibold mb-2">1. Escanea este código QR en tu app:
+                                        </p>
+                                        <div class="bg-white p-2 d-inline-block rounded border mb-2">
+                                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data={{ urlencode($qrUrl) }}"
+                                                alt="QR 2FA" width="160" height="160">
+                                        </div>
+                                        <small class="d-block text-muted mb-3">Clave manual:
+                                            <code>{{ $secret }}</code></small>
+
+                                        <label class="form-label text-muted small fw-bold">2. Ingresa el código de 6
+                                            dígitos para confirmar:</label>
+                                        <input type="text" name="code" class="form-control text-center fw-bold"
+                                            maxlength="6" placeholder="000000">
+                                    @else
+                                        <div class="text-success small fw-bold">
+                                            <i class="bi bi-check-circle-fill fs-5 d-block mb-1"></i>
+                                            Tu App Autenticadora ya está vinculada.
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <div class="modal-footer bg-light">
+                                <button type="button" class="btn btn-secondary btn-sm"
+                                    data-bs-dismiss="modal">Cancelar</button>
+                                <button type="submit" class="btn btn-primary btn-sm fw-bold">Guardar Preferencia</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <script>
+                function toggleSeccionQr() {
+                    const metodo = document.getElementById('select_mfa_method').value;
+                    const seccion = document.getElementById('seccion_qr_mfa');
+                    if (metodo === 'app') {
+                        seccion.classList.remove('d-none');
+                    } else {
+                        seccion.classList.add('d-none');
+                    }
+                }
+            </script>
+        @endif
     @endauth
 </body>
 

@@ -694,19 +694,17 @@
                     <li class="nav-item"><a class="nav-link" href="#servicios">SERVICIOS</a></li>
                     <li class="nav-item"><a class="nav-link" href="#convenios">CONVENIOS</a></li>
                     <li class="nav-item"><a class="nav-link" href="#contacto">CONTACTO</a></li>
-                    <li class="nav-item ms-xl-3 mt-2 mt-xl-0">
-                        @auth
-                            <a href="https://intranet.mymserviciosmedicos.cl/examenes" class="btn-cliente-pill">
-                                <i class="bi bi-speedometer2"></i>
-                                <span>IR AL SISTEMA</span>
-                            </a>
-                        @else
-                            <a href="https://intranet.mymserviciosmedicos.cl/login" class="btn-cliente-pill">
-                                <i class="bi bi-lock-fill"></i>
-                                <span>ACCESO A CLIENTES</span>
-                            </a>
-                        @endauth
-                    </li>
+                    @auth
+                        <a href="{{ url('/dashboard') }}" class="btn-cliente-pill">
+                            <i class="bi bi-speedometer2"></i>
+                            <span>IR AL SISTEMA</span>
+                        </a>
+                    @else
+                        <a href="{{ url('/login') }}" class="btn-cliente-pill">
+                            <i class="bi bi-lock-fill"></i>
+                            <span>ACCESO A CLIENTES</span>
+                        </a>
+                    @endauth
                 </ul>
             </div>
         </div>
